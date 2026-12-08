@@ -1,6 +1,4 @@
 import 'product.dart';
-
-
 class Purchase {
   final Product product;
   final int quantity;

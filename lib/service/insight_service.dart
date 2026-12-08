@@ -3,7 +3,6 @@ import '../model/wish_list.dart';
 import 'shopping_service.dart';
 
 
-
 enum BudgetStatus { noBudget, normal, warning, overBudget }
 
 class InsightService {
@@ -11,7 +10,6 @@ class InsightService {
 
   InsightService(this.shopping);
 
- 
   double totalSpending(int year, int month) {
     double total = 0;
     List<Purchase> monthList = shopping.purchasesInMonth(year, month);
@@ -20,7 +18,6 @@ class InsightService {
     }
     return total;
   }
-
 
   BudgetStatus budgetStatus(int year, int month) {
     double budgetAmount = 0;

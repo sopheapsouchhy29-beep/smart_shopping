@@ -1,9 +1,5 @@
 import 'product.dart';
 import 'wish_item.dart';
-
-// Shopping plan before going to the market (NOT counted as spending).
-// COMPOSITION: WishList creates and owns its WishItems.
-
 class WishList {
   final String name;
   final List<WishItem> items = [];
