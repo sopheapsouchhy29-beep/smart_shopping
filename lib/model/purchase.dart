@@ -1,12 +1,10 @@
 import 'product.dart';
 
-// What the user REALLY bought at the market (ONLY this counts as spending).
-// AGGREGATION: Purchase uses a Product.
 
 class Purchase {
   final Product product;
   final int quantity;
-  final double unitPrice; // real price for 1 item
+  final double unitPrice; 
   final DateTime date;
 
   Purchase(this.product, this.quantity, this.unitPrice, this.date) {

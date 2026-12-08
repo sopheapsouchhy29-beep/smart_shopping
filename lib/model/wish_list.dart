@@ -14,7 +14,6 @@ class WishList {
     }
   }
 
-  // Find item position by product name. Returns -1 if not found.
   int findIndex(String productName) {
     for (int i = 0; i < items.length; i++) {
       if (items[i].product.name == productName) {
@@ -24,7 +23,6 @@ class WishList {
     return -1;
   }
 
-  // Add item. If already in list, add to its quantity.
   void addItem(Product product, int quantity) {
     if (quantity <= 0) {
       throw ArgumentError('Quantity must be more than 0');
@@ -37,7 +35,6 @@ class WishList {
     }
   }
 
-  // Remove item from list (used after we buy it).
   void removeItem(String productName) {
     int index = findIndex(productName);
     if (index != -1) {

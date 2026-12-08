@@ -3,14 +3,13 @@ import '../model/product.dart';
 import '../model/purchase.dart';
 import '../model/wish_list.dart';
 
-// Basic operations: budgets, wish lists, and real purchases.
+
 
 class ShoppingService {
   final List<Budget> budgets = [];
   final List<WishList> wishLists = [];
   final List<Purchase> purchases = [];
 
-  // Step 1: Set budget for a month (replaces old budget if same month).
   void setBudget(int year, int month, double amount) {
     Budget newBudget = Budget(year, month, amount);
     for (int i = 0; i < budgets.length; i++) {
@@ -22,7 +21,7 @@ class ShoppingService {
     budgets.add(newBudget);
   }
 
-  // Step 2: Create a wish list (no duplicate name).
+  
   WishList createWishList(String name) {
     for (int i = 0; i < wishLists.length; i++) {
       if (wishLists[i].name == name) {
@@ -34,14 +33,10 @@ class ShoppingService {
     return newList;
   }
 
-  // Multi-entity: uses WishList + Product + WishItem.
   void addToWishList(WishList list, Product product, int quantity) {
     list.addItem(product, quantity);
   }
 
-  // Step 3: Tick item at market, enter real quantity, price, and date.
-  // Saves real Purchase to History and removes item from WishList.
-  // Multi-entity: uses WishList + WishItem + Product + Purchase.
   Purchase markItemAsBought(
     WishList list,
     String productName,
@@ -59,7 +54,7 @@ class ShoppingService {
     return purchase;
   }
 
-  // Save a real purchase (also used for unplanned items).
+  
   Purchase recordPurchase(
     Product product,
     int quantity,
@@ -74,7 +69,7 @@ class ShoppingService {
     return purchase;
   }
 
-  // Get all purchases from one month.
+ 
   List<Purchase> purchasesInMonth(int year, int month) {
     List<Purchase> result = [];
     for (int i = 0; i < purchases.length; i++) {
