@@ -1,13 +1,15 @@
+// A product the user can buy. No fake price here!
+
 class Product {
   final String name;
   final String category;
-  final double price;
-  Product(this.name, this.category, this.price) {
-    if (name.trim().isEmpty) {
+
+  Product(this.name, this.category) {
+    if (name == '') {
       throw ArgumentError('Product name cannot be empty');
     }
-    if (price < 0) {
-      throw ArgumentError('Price cannot be negative');
+    if (category == '') {
+      throw ArgumentError('Category cannot be empty');
     }
   }
 }
