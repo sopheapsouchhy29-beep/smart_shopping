@@ -1,8 +1,8 @@
-// Monthly budget limit set by the user (year, month, and money amount).
+
 
 class Budget {
   final int year;
-  final int month; // 1 to 12
+  final int month; 
   final double amount;
 
   Budget(this.year, this.month, this.amount) {

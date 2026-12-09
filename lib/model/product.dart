@@ -1,4 +1,4 @@
-// A product the user can buy. No fake price here!
+
 
 class Product {
   final String name;
