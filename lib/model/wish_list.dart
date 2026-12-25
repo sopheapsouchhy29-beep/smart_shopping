@@ -1,10 +1,7 @@
 import 'product.dart';
 import 'wish_item.dart';
 
-// The 3 phases of a wish list.
-// planning = at home, I add and edit items (no price).
-// shopping = at the market, I tick items and enter the real price.
-// done     = shopping is finished.
+
 enum WishListStatus { planning, shopping, done }
 
 class WishList {
@@ -18,7 +15,7 @@ class WishList {
     }
   }
 
-  // Return the position of a product in the list, or -1 if not found.
+ 
   int findIndex(String productName) {
     for (int i = 0; i < items.length; i++) {
       if (items[i].product.name == productName) {
@@ -28,7 +25,7 @@ class WishList {
     return -1;
   }
 
-  // Add an item. If the product is already in the list, add to its quantity.
+
   void addItem(Product product, int quantity) {
     if (status != WishListStatus.planning) {
       throw StateError('You can only add items while planning');
@@ -44,7 +41,7 @@ class WishList {
     }
   }
 
-  // Edit an item (same form as Add).
+  
   void editItem(int index, Product product, int quantity) {
     if (status != WishListStatus.planning) {
       throw StateError('You can only edit items while planning');
@@ -67,7 +64,7 @@ class WishList {
     items.removeAt(index);
   }
 
-  // Count how many items are already bought.
+
   int boughtCount() {
     int count = 0;
     for (int i = 0; i < items.length; i++) {

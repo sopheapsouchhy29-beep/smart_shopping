@@ -1,8 +1,4 @@
 import 'product.dart';
-
-// One line in a wish list: what I PLAN to buy at home.
-// plannedQuantity = how many I plan to buy (no price yet).
-// isBought becomes true when I buy it at the market.
 class WishItem {
   Product product;
   int plannedQuantity;

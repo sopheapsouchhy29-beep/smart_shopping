@@ -37,7 +37,7 @@ class _ItemFormDialogState extends State<ItemFormDialog> {
     super.dispose();
   }
 
-  // Create a new product (like creating a new Gmail label).
+
   void createNewProduct() async {
     Product? product = await showDialog<Product>(
       context: context,

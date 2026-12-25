@@ -135,5 +135,6 @@
 
   "workbench.editorAssociations": {
     "*.md": "vscode.markdown.preview.editor"
-  }
+  },
+  "cmake.sourceDirectory": "D:/Downloads/smart_shopping/smart_shopping/windows"
 }

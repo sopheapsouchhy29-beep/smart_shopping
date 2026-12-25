@@ -1,9 +1,5 @@
 import 'product.dart';
 
-// A Purchase is what I REALLY bought at the market.
-// actualQuantity can be different from plannedQuantity
-// (example: I planned 2 fish but I bought 3).
-// Only purchases are counted in the monthly budget.
 class Purchase {
   final Product product;
   final int actualQuantity;

@@ -70,7 +70,7 @@ class _WishListsScreenState extends State<WishListsScreen> {
         builder: (context) => WishListDetailScreen(shopping: widget.shopping, list: list),
       ),
     );
-    setState(() {}); // refresh when we come back
+    setState(() {}); 
   }
 
   String statusText(WishListStatus status) {
