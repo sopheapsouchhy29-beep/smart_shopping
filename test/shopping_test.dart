@@ -1,94 +1,107 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_shopping_simple/model/category.dart';
 import 'package:smart_shopping_simple/model/product.dart';
+import 'package:smart_shopping_simple/model/wish_list.dart';
 import 'package:smart_shopping_simple/service/insight_service.dart';
 import 'package:smart_shopping_simple/service/shopping_service.dart';
 
 void main() {
   // ---------------- NORMAL CASES ----------------
 
-  test('Normal 1: buy item from WishList moves it to History', () {
+  test('Normal 1: plan -> start shopping -> buy -> finish', () {
     ShoppingService shopping = ShoppingService();
-    Product fish = Product('Fish', 'Meat');
-    Product eggs = Product('Eggs', 'Dairy');
+    Product fish = Product('Fish', Category.fish);
 
-    var list = shopping.createWishList('November');
-    shopping.addToWishList(list, fish, 2);
-    shopping.addToWishList(list, eggs, 1);
+    WishList list = shopping.createWishList('Saturday market');
+    list.addItem(fish, 2); // planned 2
+    expect(list.status, WishListStatus.planning);
 
-    var p = shopping.markItemAsBought(list, 'Fish', 2, 4.5, DateTime(2025, 11, 3));
+    shopping.startShopping(list);
+    expect(list.status, WishListStatus.shopping);
 
-    expect(p.totalCost(), 9.0);
-    expect(shopping.purchases.length, 1);
-    expect(list.items.length, 1); // only Eggs left on WishList
+    // planned 2 but really bought 3
+    var p = shopping.buyItem(list, 0, 3, 4.5, DateTime(2025, 11, 3));
+    expect(p.totalCost(), 13.5);
+    expect(list.items[0].isBought, true);
+
+    shopping.finishShopping(list);
+    expect(list.status, WishListStatus.done);
   });
 
   test('Normal 2: eggs bought every 6 days, 7 days passed -> remind true', () {
     ShoppingService shopping = ShoppingService();
     InsightService insight = InsightService(shopping);
-    Product eggs = Product('Eggs', 'Dairy');
-    var list = shopping.createWishList('November');
+    Product eggs = shopping.products[0];
 
     shopping.recordPurchase(eggs, 1, 2.0, DateTime(2025, 11, 1));
     shopping.recordPurchase(eggs, 1, 2.0, DateTime(2025, 11, 7));
-    shopping.recordPurchase(eggs, 1, 2.0, DateTime(2025, 11, 12));
-    shopping.recordPurchase(eggs, 1, 2.0, DateTime(2025, 11, 19));
+    shopping.recordPurchase(eggs, 1, 2.0, DateTime(2025, 11, 13));
 
-    bool remind = insight.shouldRestock('Eggs', DateTime(2025, 11, 26), list);
-    expect(remind, true);
+    expect(insight.shouldRestock('Eggs', DateTime(2025, 11, 20)), true);
   });
 
-  test('Normal 3: forecast 30 spent in 10 days of 30-day month -> 90', () {
+  test('Normal 3: duplicate a wish list copies the items', () {
     ShoppingService shopping = ShoppingService();
-    InsightService insight = InsightService(shopping);
-    Product fish = Product('Fish', 'Meat');
+    WishList list = shopping.createWishList('Monday');
+    list.addItem(shopping.products[0], 10);
+    list.addItem(shopping.products[2], 2);
 
-    shopping.recordPurchase(fish, 1, 30.0, DateTime(2025, 11, 5));
+    WishList copy = shopping.duplicateWishList(list, 'Tuesday');
+    expect(copy.items.length, 2);
+    expect(copy.status, WishListStatus.planning);
+    expect(shopping.wishLists.length, 2);
+  });
 
-    double forecast = insight.forecastMonthEnd(2025, 11, 10, 30);
-    expect(forecast, 90.0);
+  test('Normal 4: create a new product like a Gmail label', () {
+    ShoppingService shopping = ShoppingService();
+    Product p = shopping.addProduct('Soap', Category.household);
+    expect(p.category, Category.household);
+    expect(shopping.findProduct('soap'), p);
   });
 
   // ---------------- INVALID CASES ----------------
 
   test('Invalid 1: quantity 0 throws error', () {
     ShoppingService shopping = ShoppingService();
-    Product fish = Product('Fish', 'Meat');
-
-    expect(
-      () => shopping.recordPurchase(fish, 0, 4.0, DateTime(2025, 11, 3)),
-      throwsArgumentError,
-    );
+    WishList list = shopping.createWishList('A');
+    expect(() => list.addItem(shopping.products[0], 0), throwsArgumentError);
   });
 
   test('Invalid 2: negative price throws error', () {
     ShoppingService shopping = ShoppingService();
-    Product fish = Product('Fish', 'Meat');
-
     expect(
-      () => shopping.recordPurchase(fish, 1, -4.0, DateTime(2025, 11, 3)),
+      () => shopping.recordPurchase(shopping.products[0], 1, -4.0, DateTime(2025, 11, 3)),
       throwsArgumentError,
     );
   });
 
-  test('Invalid 3: future date throws error', () {
+  test('Invalid 3: cannot buy before tapping Start Shopping', () {
     ShoppingService shopping = ShoppingService();
-    Product fish = Product('Fish', 'Meat');
-    DateTime tomorrow = DateTime.now().add(Duration(days: 1));
+    WishList list = shopping.createWishList('A');
+    list.addItem(shopping.products[0], 1);
+    expect(() => shopping.buyItem(list, 0, 1, 2.0, DateTime(2025, 11, 3)),
+        throwsStateError);
+  });
 
-    expect(
-      () => shopping.recordPurchase(fish, 1, 4.0, tomorrow),
-      throwsArgumentError,
-    );
+  test('Invalid 4: cannot start shopping with an empty list', () {
+    ShoppingService shopping = ShoppingService();
+    WishList list = shopping.createWishList('A');
+    expect(() => shopping.startShopping(list), throwsStateError);
+  });
+
+  test('Invalid 5: same product created twice throws error', () {
+    ShoppingService shopping = ShoppingService();
+    expect(() => shopping.addProduct('eggs', Category.dairy), throwsArgumentError);
   });
 
   // ---------------- BOUNDARY CASES ----------------
 
-  test('Boundary 1: spending 79% normal, 80% warning, 101% overBudget', () {
+  test('Boundary 1: 79% normal, 80% warning, 101% overBudget', () {
     ShoppingService shopping = ShoppingService();
     InsightService insight = InsightService(shopping);
-    Product fish = Product('Fish', 'Meat');
+    Product fish = shopping.products[2];
 
-    shopping.setBudget(2025, 11, 100);
+    shopping.setBudget(100, DateTime(2025, 11, 1)); // only the amount
 
     shopping.recordPurchase(fish, 1, 79, DateTime(2025, 11, 3));
     expect(insight.budgetStatus(2025, 11), BudgetStatus.normal);
@@ -100,29 +113,28 @@ void main() {
     expect(insight.budgetStatus(2025, 11), BudgetStatus.overBudget);
   });
 
-  test('Boundary 2: bought only 1 time -> shouldRestock is false', () {
+  test('Boundary 2: no budget -> noBudget (app still works)', () {
     ShoppingService shopping = ShoppingService();
     InsightService insight = InsightService(shopping);
-    Product eggs = Product('Eggs', 'Dairy');
-    var list = shopping.createWishList('November');
-
-    shopping.recordPurchase(eggs, 1, 2.0, DateTime(2025, 11, 1));
-
-    bool remind = insight.shouldRestock('Eggs', DateTime(2025, 12, 1), list);
-    expect(remind, false);
+    expect(insight.budgetStatus(2025, 11), BudgetStatus.noBudget);
   });
 
-  test('Boundary 3: product already on WishList -> shouldRestock is false', () {
+  test('Boundary 3: bought only 1 time -> no reminder', () {
     ShoppingService shopping = ShoppingService();
     InsightService insight = InsightService(shopping);
-    Product eggs = Product('Eggs', 'Dairy');
-    var list = shopping.createWishList('November');
+    shopping.recordPurchase(shopping.products[0], 1, 2.0, DateTime(2025, 11, 1));
+    expect(insight.shouldRestock('Eggs', DateTime(2025, 12, 1)), false);
+  });
 
+  test('Boundary 4: product already on an open list -> no reminder', () {
+    ShoppingService shopping = ShoppingService();
+    InsightService insight = InsightService(shopping);
+    Product eggs = shopping.products[0];
     shopping.recordPurchase(eggs, 1, 2.0, DateTime(2025, 11, 1));
     shopping.recordPurchase(eggs, 1, 2.0, DateTime(2025, 11, 7));
-    shopping.addToWishList(list, eggs, 1);
+    WishList list = shopping.createWishList('Next trip');
+    list.addItem(eggs, 1);
 
-    bool remind = insight.shouldRestock('Eggs', DateTime(2025, 11, 15), list);
-    expect(remind, false);
+    expect(insight.shouldRestock('Eggs', DateTime(2025, 11, 15)), false);
   });
 }

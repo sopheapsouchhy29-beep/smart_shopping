@@ -1,15 +1,12 @@
-
+import 'category.dart';
 
 class Product {
   final String name;
-  final String category;
+  final Category category;
 
   Product(this.name, this.category) {
-    if (name == '') {
+    if (name.trim() == '') {
       throw ArgumentError('Product name cannot be empty');
-    }
-    if (category == '') {
-      throw ArgumentError('Category cannot be empty');
     }
   }
 }

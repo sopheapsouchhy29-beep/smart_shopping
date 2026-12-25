@@ -1,8 +1,7 @@
 
-
 class Budget {
   final int year;
-  final int month; 
+  final int month;
   final double amount;
 
   Budget(this.year, this.month, this.amount) {

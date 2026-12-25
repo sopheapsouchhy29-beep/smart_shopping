@@ -1,3 +1,4 @@
+import '../model/product.dart';
 import '../model/purchase.dart';
 import '../model/wish_list.dart';
 import 'shopping_service.dart';
@@ -5,10 +6,12 @@ import 'shopping_service.dart';
 
 enum BudgetStatus { noBudget, normal, warning, overBudget }
 
+
 class InsightService {
   final ShoppingService shopping;
 
   InsightService(this.shopping);
+
 
   double totalSpending(int year, int month) {
     double total = 0;
@@ -20,42 +23,48 @@ class InsightService {
   }
 
   BudgetStatus budgetStatus(int year, int month) {
-    double budgetAmount = 0;
-    for (int i = 0; i < shopping.budgets.length; i++) {
-      if (shopping.budgets[i].year == year && shopping.budgets[i].month == month) {
-        budgetAmount = shopping.budgets[i].amount;
-      }
-    }
+    double budgetAmount = shopping.budgetAmount(year, month);
     if (budgetAmount == 0) {
       return BudgetStatus.noBudget;
     }
-
     double spent = totalSpending(year, month);
     double percent = spent / budgetAmount;
 
     if (percent > 1.0) {
-      return BudgetStatus.overBudget; 
+      return BudgetStatus.overBudget;
     }
     if (percent >= 0.8) {
-      return BudgetStatus.warning; 
+      return BudgetStatus.warning;
     }
-    return BudgetStatus.normal; 
+    return BudgetStatus.normal;
   }
 
 
-  bool shouldRestock(String productName, DateTime today, WishList activeList) {
-    if (activeList.findIndex(productName) != -1) {
+  bool isOnOpenList(String productName) {
+    for (int i = 0; i < shopping.wishLists.length; i++) {
+      WishList list = shopping.wishLists[i];
+      if (list.status != WishListStatus.done) {
+        int index = list.findIndex(productName);
+        if (index != -1 && list.items[index].isBought == false) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  
+  bool shouldRestock(String productName, DateTime today) {
+    if (isOnOpenList(productName)) {
       return false;
     }
 
- 
     List<DateTime> dates = [];
     for (int i = 0; i < shopping.purchases.length; i++) {
       if (shopping.purchases[i].product.name == productName) {
         dates.add(shopping.purchases[i].date);
       }
     }
-
     if (dates.length < 2) {
       return false;
     }
@@ -77,10 +86,14 @@ class InsightService {
     return false;
   }
 
-
-  double forecastMonthEnd(int year, int month, int daysPassed, int daysInMonth) {
-    double spentSoFar = totalSpending(year, month);
-    double perDay = spentSoFar / daysPassed;
-    return perDay * daysInMonth;
+  
+  List<Product> restockList(DateTime today) {
+    List<Product> result = [];
+    for (int i = 0; i < shopping.products.length; i++) {
+      if (shouldRestock(shopping.products[i].name, today)) {
+        result.add(shopping.products[i]);
+      }
+    }
+    return result;
   }
 }
